@@ -3,7 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Pagination from "./Pagination";
 import Spinner from "./Spinner";
-import { getAviatorHistory } from "../repository/HistoryRepository";
+import { getExternalGameHistory } from "../repository/HistoryRepository";
+
+const BET_COLOR_CLASSES = new Map([
+  ["yellow", "bg-[#9b6800] text-white"],
+  ["purple", "bg-purple-700 text-white"],
+  ["blue", "bg-blue-600 text-white"],
+]);
 
 const STATUS_OPTIONS = [
   { value: "", label: "All" },
@@ -95,21 +101,22 @@ function statusClassName(status) {
   return "aviator-status-pill";
 }
 
-function readAviatorHistory(data) {
+function readExternalGameHistory(data, gameName) {
   if (data?.error) {
-    throw new Error(data.message || "Could not load Aviator history.");
+    throw new Error(data.message || `Could not load ${gameName} history.`);
   }
 
   const history = data?.history || data?.response?.history;
   if (!history || !Array.isArray(history.data)) {
-    throw new Error(data?.message || "Aviator history did not return a list.");
+    throw new Error(data?.message || `${gameName} history did not return a list.`);
   }
 
   return history;
 }
 
-const AviatorHistory = () => {
+const ExternalGameHistory = ({ gameType, gameName }) => {
   const navigate = useNavigate();
+  const isFortuneWheels = gameType === "fortuneWheels";
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [date, setDate] = useState("");
@@ -125,12 +132,12 @@ const AviatorHistory = () => {
     const loadHistory = async () => {
       setDataLoading(true);
       try {
-        const { data } = await getAviatorHistory({ page, status, date });
+        const { data } = await getExternalGameHistory({ gameType, page, status, date });
         if (!active) {
           return;
         }
 
-        const history = readAviatorHistory(data);
+        const history = readExternalGameHistory(data, gameName);
         const apiPage = Number(history.current_page) || 1;
         setRows(history.data);
         setOpenKey("");
@@ -150,7 +157,7 @@ const AviatorHistory = () => {
           return;
         }
 
-        toast.error(err?.response?.data?.message || err.message || "Could not load Aviator history.");
+        toast.error(err?.response?.data?.message || err.message || `Could not load ${gameName} history.`);
         setRows([]);
         setOpenKey("");
         setCurrentPage(1);
@@ -167,7 +174,7 @@ const AviatorHistory = () => {
     return () => {
       active = false;
     };
-  }, [page, status, date, navigate]);
+  }, [page, status, date, gameType, gameName, navigate]);
 
   const changeStatus = (nextStatus) => {
     setStatus(nextStatus);
@@ -224,13 +231,14 @@ const AviatorHistory = () => {
             const multiplier = row.cash_out_multiplier === null || row.cash_out_multiplier === undefined || row.cash_out_multiplier === ""
               ? "—"
               : `${row.cash_out_multiplier}×`;
+            const color = typeof row.color === "string" ? row.color.trim().toLowerCase() : "";
             const netResult = formatNetResult(row.net_result);
 
             return (
               <article className="aviator-bet-card" key={cardKey}>
                 <div className="aviator-bet-card-head">
                   <div>
-                    <div className="aviator-bet-title">Aviator</div>
+                    <div className="aviator-bet-title">{gameName}</div>
                     <div className="aviator-bet-date">{formatHistoryDate(row.placed_at)}</div>
                   </div>
                   <span className={statusClassName(row.status)}>{statusLabel(row.status)}</span>
@@ -276,10 +284,23 @@ const AviatorHistory = () => {
                         <div className="aviator-bet-detail-label">Refund</div>
                         <div className="aviator-bet-detail-value">{formatInr(row.refund) || "—"}</div>
                       </div>
-                      <div>
-                        <div className="aviator-bet-detail-label">Cash-out multiplier</div>
-                        <div className="aviator-bet-detail-value">{multiplier}</div>
-                      </div>
+                      {isFortuneWheels ? (
+                        <div>
+                          <div className="aviator-bet-detail-label">Bet color</div>
+                          <div className="aviator-bet-detail-value">
+                            {color ? (
+                              <span className={`inline-flex items-center justify-center rounded-lg px-3 py-1 capitalize ${BET_COLOR_CLASSES.get(color) ?? "bg-gray-200 text-gray-800"}`}>
+                                {color}
+                              </span>
+                            ) : "—"}
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <div className="aviator-bet-detail-label">Cash-out multiplier</div>
+                          <div className="aviator-bet-detail-value">{multiplier}</div>
+                        </div>
+                      )}
                       <div>
                         <div className="aviator-bet-detail-label">Settled</div>
                         <div className="aviator-bet-detail-value">{formatHistoryDate(row.settled_at)}</div>
@@ -318,4 +339,4 @@ const AviatorHistory = () => {
   );
 };
 
-export default AviatorHistory;
+export default ExternalGameHistory;

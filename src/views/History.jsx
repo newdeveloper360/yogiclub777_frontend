@@ -6,13 +6,16 @@ import { getMarkets } from "../repository/MarketRepository";
 import { deleteSinglePlay } from "../repository/GameRepository";
 import { useDispatch } from "react-redux";
 import Pagination from "../components/Pagination";
-import AviatorHistory from "../components/AviatorHistory";
+import ExternalGameHistory from "../components/ExternalGameHistory";
+import { EXTERNAL_GAME_NAMES } from "../repository/ExternalGameRepository";
 import Spinner from "../components/Spinner";
 import Modal from "../components/Modal";
 
 const History = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const isAviatorTab = searchParams.get("tab") === "aviator";
+  const gameType = searchParams.get("tab");
+  const gameName = EXTERNAL_GAME_NAMES.get(gameType);
+  const isExternalGameTab = Boolean(gameName);
   let [currentPage, setCurrentPage] = useState(1);
   let [marketId, setMarketId] = useState("");
   let [lastPage, setLastPage] = useState(1);
@@ -49,11 +52,11 @@ const History = () => {
     }
   };
   useEffect(() => {
-    if (isAviatorTab) {
+    if (isExternalGameTab) {
       return;
     }
     fetchCurrentHistory();
-  }, [currentPage, isAviatorTab]);
+  }, [currentPage, isExternalGameTab]);
 
   const selectTab = (tab) => {
     setSearchParams({ tab });
@@ -65,7 +68,7 @@ const History = () => {
   }, []);
 
   useEffect(() => {
-    if (isAviatorTab) {
+    if (isExternalGameTab) {
       return;
     }
     const fetchMarkets = async () => {
@@ -77,7 +80,7 @@ const History = () => {
       }
     };
     fetchMarkets();
-  }, [isAviatorTab]);
+  }, [isExternalGameTab]);
 
   const toggleDeleteDialog = () => {
     setDeleteDialog(prevState => !prevState);
@@ -114,24 +117,27 @@ const History = () => {
         <button
           type="button"
           role="tab"
-          aria-selected={!isAviatorTab}
-          className={`history-tab${!isAviatorTab ? " history-tab-active" : ""}`}
+          aria-selected={!isExternalGameTab}
+          className={`history-tab${!isExternalGameTab ? " history-tab-active" : ""}`}
           onClick={() => selectTab("matka")}
         >
           Matka
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isAviatorTab}
-          className={`history-tab${isAviatorTab ? " history-tab-active" : ""}`}
-          onClick={() => selectTab("aviator")}
-        >
-          Aviator
-        </button>
+        {Array.from(EXTERNAL_GAME_NAMES, ([type, name]) => (
+          <button
+            key={type}
+            type="button"
+            role="tab"
+            aria-selected={gameType === type}
+            className={`history-tab${gameType === type ? " history-tab-active" : ""}`}
+            onClick={() => selectTab(type)}
+          >
+            {name}
+          </button>
+        ))}
       </div>
-      {isAviatorTab ? (
-        <AviatorHistory />
+      {isExternalGameTab ? (
+        <ExternalGameHistory key={gameType} gameType={gameType} gameName={gameName} />
       ) : (
       <>
       <div className="flex p-3 text-white bg-primary">

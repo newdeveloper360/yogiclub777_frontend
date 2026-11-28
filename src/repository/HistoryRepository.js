@@ -18,7 +18,7 @@ function deleteUserDataHistory() {
 	return Repository.get(`/delete-user-data-history`)
 }
 
-function getAviatorHistory({ page = 1, status, date }) {
+function getExternalGameHistory({ gameType, page = 1, status, date }) {
 	const token = localStorage.getItem("authToken");
 	const params = { page };
 	if (status) {
@@ -28,7 +28,7 @@ function getAviatorHistory({ page = 1, status, date }) {
 		params.date = date;
 	}
 
-	return Repository.get("/external-games/aviator/history", {
+	return Repository.get(`/external-games/${gameType}/history`, {
 		params,
 		headers: {
 			Accept: "application/json",
@@ -37,4 +37,4 @@ function getAviatorHistory({ page = 1, status, date }) {
 	});
 }
 
-export { getDepositHistory, getWithdrawalHistory, getGameHistory, deleteUserDataHistory, getAviatorHistory };
+export { getDepositHistory, getWithdrawalHistory, getGameHistory, deleteUserDataHistory, getExternalGameHistory };

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import Spinner from "../components/Spinner";
 import {
+	EXTERNAL_GAME_NAMES,
 	launchExternalGame,
 	loadAccountAfterExternalGame,
 	readPlayableUrl,
@@ -12,7 +13,7 @@ import { applyExternalGameAccountRefresh } from "../utils/applyExternalGameAccou
 
 const RETURN_PATH = "/external-games/return";
 
-function failureFromError(err) {
+function failureFromError(err, gameName) {
 	const status = err?.response?.status;
 	const serverMessage = err?.response?.data?.message;
 
@@ -33,14 +34,14 @@ function failureFromError(err) {
 	if (err?.code === "UNAVAILABLE" || status === 403 || status === 404) {
 		return {
 			code: "unavailable",
-			message: serverMessage || "Aviator is not available right now.",
+			message: serverMessage || `${gameName} is not available right now.`,
 		};
 	}
 
 	if (status === 429) {
 		return {
 			code: "retry",
-			message: "Please wait a moment before opening Aviator again.",
+			message: `Please wait a moment before opening ${gameName} again.`,
 		};
 	}
 
@@ -53,11 +54,13 @@ function failureFromError(err) {
 
 	return {
 		code: "retry",
-		message: serverMessage || "Could not open Aviator. Please try again.",
+		message: serverMessage || `Could not open ${gameName}. Please try again.`,
 	};
 }
 
 const ExternalGame = () => {
+	const { gameType } = useParams();
+	const gameName = EXTERNAL_GAME_NAMES.get(gameType) || "External Game";
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const frameRef = useRef(null);
@@ -68,8 +71,8 @@ const ExternalGame = () => {
 	const [playUrl, setPlayUrl] = useState("");
 
 	useEffect(() => {
-		document.title = "Aviator | Yogi Club777";
-	}, []);
+		document.title = `${gameName} | Yogi Club777`;
+	}, [gameName]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -80,21 +83,21 @@ const ExternalGame = () => {
 			setPlayUrl("");
 
 			try {
-				const { data } = await launchExternalGame("aviator");
+				const { data } = await launchExternalGame(gameType);
 				if (cancelled) {
 					return;
 				}
 
 				if (data?.error) {
 					setStatus("error");
-					setMessage(data.message || "Could not open Aviator. Please try again.");
+					setMessage(data.message || `Could not open ${gameName}. Please try again.`);
 					return;
 				}
 
-				const nextUrl = readPlayableUrl(data?.redirect_url || data?.response?.redirect_url);
+				const nextUrl = readPlayableUrl(data?.redirect_url || data?.response?.redirect_url, gameType);
 				if (!nextUrl) {
 					setStatus("error");
-					setMessage("Aviator did not return a playable link. Please try again.");
+					setMessage(`${gameName} did not return a playable link. Please try again.`);
 					return;
 				}
 
@@ -106,7 +109,7 @@ const ExternalGame = () => {
 					return;
 				}
 
-				const failure = failureFromError(err);
+				const failure = failureFromError(err, gameName);
 				if (failure.code === "auth") {
 					if (err?.code !== "UNAUTHENTICATED") {
 						localStorage.clear();
@@ -129,7 +132,7 @@ const ExternalGame = () => {
 				frameRef.current.src = "about:blank";
 			}
 		};
-	}, [attempt, navigate]);
+	}, [attempt, gameName, gameType, navigate]);
 
 	useEffect(() => {
 		return () => {
@@ -204,7 +207,7 @@ const ExternalGame = () => {
 					</svg>
 					Back
 				</button>
-				<span className="external-game-title">Aviator</span>
+				<span className="external-game-title">{gameName}</span>
 			</div>
 
 			{status === "ready" && playUrl ? (
@@ -212,7 +215,7 @@ const ExternalGame = () => {
 					ref={frameRef}
 					className="external-game-frame"
 					src={playUrl}
-					title="Aviator"
+					title={gameName}
 					allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
 					allowFullScreen
 					referrerPolicy="strict-origin-when-cross-origin"
@@ -223,7 +226,7 @@ const ExternalGame = () => {
 					{status === "loading" ? (
 						<>
 							<Spinner size={36} />
-							<p>Opening Aviator…</p>
+							<p>Opening {gameName}…</p>
 						</>
 					) : (
 						<>

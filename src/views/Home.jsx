@@ -71,6 +71,11 @@ const Home = () => {
           <img src={appData.aviator_img} alt="Aviator" className="aviator-gif" />
         </Link>
       )} */}
+      {appData?.isFortuneWheels == true && appData?.fortuneWheels_img && (
+        <Link to="/external-games/fortuneWheels" className="aviator-gif-link" aria-label="Fortune Wheels">
+          <img src={appData.fortuneWheels_img} alt="Fortune Wheels" className="aviator-gif" />
+        </Link>        
+      )}
 
       <div className="grid grid-cols-2 gap-2 mb-1">
         <div className="flex flex-col items-center justify-center">

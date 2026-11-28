@@ -3,47 +3,47 @@ import { getAppData } from "./DataRepository";
 import { getUserBalance } from "./BalanceRepository";
 import { getGameHistory } from "./HistoryRepository";
 
-const ASSIGNED_EXTERNAL_GAMES = ["aviator"];
-const AVIATOR_ORIGIN = "https://aviator.desiapi.com";
+const EXTERNAL_GAME_NAMES = new Map([
+	["aviator", "Aviator"],
+	["fortuneWheels", "Fortune Wheels"],
+]);
+const AVIATOR_ORIGIN = process.env.REACT_APP_DESIAPI_GAME_ORIGIN || "https://aviator.desiapi.com";
+const FORTUNE_WHEELS_ORIGIN = process.env.REACT_APP_DESIAPI_FORTUNE_WHEELS_ORIGIN || "https://fortune-game.desiapi.com";
 
-let aviatorLaunchTask = null;
+const launchTasks = new Map();
 
-function authHeaders() {
+function authHeaders(gameName) {
 	const token = localStorage.getItem("authToken");
 	if (!token) {
-		const error = new Error("Please sign in to play Aviator.");
+		const error = new Error(`Please sign in to play ${gameName}.`);
 		error.code = "UNAUTHENTICATED";
 		throw error;
 	}
 	return { Authorization: `Bearer ${token}` };
 }
 
-function launchExternalGame(game) {
-	if (!ASSIGNED_EXTERNAL_GAMES.includes(game)) {
+function launchExternalGame(gameType) {
+	const gameName = EXTERNAL_GAME_NAMES.get(gameType);
+	if (!gameName) {
 		const error = new Error("This game is not available.");
 		error.code = "UNAVAILABLE";
 		return Promise.reject(error);
 	}
 
-	if (game === "aviator" && aviatorLaunchTask) {
-		return aviatorLaunchTask;
+	if (launchTasks.has(gameType)) {
+		return launchTasks.get(gameType);
 	}
 
-	const request = Repository.post(`/external-games/${game}/launch`, undefined, {
-		headers: authHeaders(),
-	});
-
-	if (game === "aviator") {
-		aviatorLaunchTask = request.finally(() => {
-			aviatorLaunchTask = null;
+	const request = Repository.post(`/external-games/${gameType}/launch`, undefined, {
+		headers: authHeaders(gameName),
+	}).finally(() => {
+		launchTasks.delete(gameType);
 		});
-		return aviatorLaunchTask;
-	}
-
+	launchTasks.set(gameType, request);
 	return request;
 }
 
-function readPlayableUrl(redirectUrl) {
+function readPlayableUrl(redirectUrl, gameType) {
 	if (typeof redirectUrl !== "string" || redirectUrl.trim() === "") {
 		return "";
 	}
@@ -55,7 +55,8 @@ function readPlayableUrl(redirectUrl) {
 		return "";
 	}
 
-	if (parsed.origin !== AVIATOR_ORIGIN || parsed.protocol !== "https:") {
+	const gameOrigin = gameType === "fortuneWheels" ? FORTUNE_WHEELS_ORIGIN : AVIATOR_ORIGIN;
+	if (parsed.origin !== gameOrigin || parsed.protocol !== "https:" || parsed.username || parsed.password) {
 		return "";
 	}
 
@@ -78,8 +79,7 @@ function loadAccountAfterExternalGame() {
 }
 
 export {
-	ASSIGNED_EXTERNAL_GAMES,
-	AVIATOR_ORIGIN,
+	EXTERNAL_GAME_NAMES,
 	launchExternalGame,
 	readPlayableUrl,
 	loadAccountAfterExternalGame,

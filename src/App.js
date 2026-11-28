@@ -158,14 +158,14 @@ export const routes = [
 		],
 	},
 	{
-		path: '/external-games/aviator',
+		path: '/external-games/:gameType',
 		element: <ExternalGame />,
-		name: 'Aviator',
+		name: 'External Game',
 	},
 	{
 		path: '/external-games/return',
 		element: <ExternalGameReturn />,
-		name: 'Aviator Return',
+		name: 'External Game Return',
 	},
 	{
 		path: '*',

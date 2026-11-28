@@ -12,7 +12,7 @@ const ExternalGameReturn = () => {
 	const [message, setMessage] = useState("Updating your points…");
 
 	useEffect(() => {
-		document.title = "Aviator | Yogi Club777";
+		document.title = "Yogi Club777";
 	}, []);
 
 	useEffect(() => {
