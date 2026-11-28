@@ -333,15 +333,16 @@ div:where(.swal2-container) div:where(.swal2-actions) {
 }
 
 .external-game-bar {
-  display: flex;
+  display: none;
   align-items: center;
   flex-shrink: 0;
-  height: 56px;
+  height: 16px;
   padding: 0 12px;
   color: #ffffff;
 }
 
 .external-game-back {
+  font-size: 10px !important;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -354,11 +355,12 @@ div:where(.swal2-container) div:where(.swal2-actions) {
 }
 
 .external-game-back-icon {
-  width: 24px;
-  height: 24px;
+  width: 12px;
+  height: 12px;
 }
 
 .external-game-title {
+  font-size: 10px;
   margin-left: 8px;
   font-weight: 700;
 }
