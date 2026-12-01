@@ -101,6 +101,13 @@ const Home = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
+        {appData?.whatsapp_group_join_link != "" && (
+          <div className="flex items-center gap-2 text-start">
+            <a href={appData?.whatsapp_group_join_link ? appData?.whatsapp_group_join_link : "#"} target="_blank" className="flex items-center gap-2 text-xs text-new-black">
+              <img className="h-5" alt="Whatsapp" src={Whatsapp} />Whatsapp Channel
+            </a>
+          </div>
+        )}
         {appData?.whatsapp_enable == true && (
            <div className="flex items-center gap-2 text-start">
             <a 

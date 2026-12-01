@@ -260,8 +260,8 @@ const Sidebar = ({ toggleSideBar }) => {
           onClick={toggleSideBar}
           className="absolute top-0 z-0 w-full h-full cursor-pointer"
         ></div>
-        <div className="absolute z-10 w-4/6 h-full bg-white text-white shadow-2xl ">
-          <div className="p-5 bg-new-white">
+        <div className="absolute z-10 flex w-4/6 h-full flex-col bg-white text-white shadow-2xl">
+          <div className="p-5 bg-new-white shrink-0">
             <div onClick={toggleSideBar} className="flex justify-end w-full">
               <button>
                 <svg
@@ -306,7 +306,7 @@ const Sidebar = ({ toggleSideBar }) => {
               </Link>
             </div>
           </div>
-          <div className="h-[calc(100dvh-192px)] overflow-auto">
+          <div className="min-h-0 flex-1 overflow-auto">
             {links.map((link, idx) =>
               link.onClick ? (
                 <a
@@ -390,6 +390,12 @@ const Sidebar = ({ toggleSideBar }) => {
                 </Link>
               )
             )}
+            <div className="px-4 pb-4">
+              <InstallButton />
+              <a href={appData?.app_update_link} target="_blank" rel="noreferrer" className="p-3 mt-2 flex justify-center text-center font-semibold text-white rounded-md bg-orange" >
+                Install Android Application
+              </a>
+            </div>
             <div className="p-2 text-[9px] font-semibold text-center text-black bg-new-white hidden">
               <div className="grid grid-cols-3 gap-2">
                 <div onClick={() => { toggle(); toggleSideBar() }} className="flex flex-col items-center">
