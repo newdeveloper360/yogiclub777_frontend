@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import Logo from "../assets/imgs/Logo.png";
 import Deposit from "../assets/imgs/deposit.png";
 import Whatsapp from "../assets/imgs/whatsapp.webp";
+import WhatsappChannelJoinBanner from "../assets/imgs/whatsapp_channel_join_banner.png";
 import Telegram from "../assets/imgs/telegram.png";
 import BankImage from "../assets/imgs/bank.png";
 import HelpImg from "../assets/imgs/help_img.png";
@@ -77,37 +78,46 @@ const Home = () => {
         </Link>        
       )}
 
-      <div className="grid grid-cols-2 gap-2 mb-1">
-        <div className="flex flex-col items-center justify-center">
-          <Link to="/deposit-chat" className="flex items-center justify-start w-full px-2 py-2 mb-2 text-xs text-white bg-orange-300 rounded-full shadow-md bg-primary">
+      <div className="grid grid-cols-2 gap-3 mb-2 p-2 border-4 border-[#000] rounded-xl">
+        <div className="grid grid-rows-2 gap-3">
+          <Link to="/deposit-chat" className="flex items-center justify-start w-full px-2 py-2 text-xs text-white bg-orange-300 border-4 border-[#000] rounded-full shadow-md bg-primary">
             <img className="mx-2" style={{ width: "32px" , height: "32px" }} alt="HelpImg" src={HelpImg} /> Help Chat / सहायता चैट
           </Link>
-          <Link to="/wallet?tab=addPoints" className="flex items-center justify-start w-full px-2 py-2 mb-2 text-xs text-white bg-orange-300 rounded-full shadow-md bg-primary">
+          <Link to="/wallet?tab=addPoints" className="flex items-center justify-start w-full px-2 py-2 text-xs text-white bg-orange-300 border-4 border-[#000] rounded-full shadow-md bg-primary">
             <img className="mx-2" style={{ width: "32px" , height: "32px" }} alt="BankImage" src={BankImage} /> Add Funds / धन जोड़ें
           </Link>
         </div>
-        <div className="flex flex-col justify-center">
+        <div className="grid grid-rows-2 gap-3">
           {/* <a href={isDisabled ? undefined : appData?.result_history_webview_url} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full px-2 py-2 mb-2 text-xs text-white bg-primary-300 rounded-full shadow-md bg-primary">
             <img className="me-2" style={{ width: "32px" , height: "32px" }} alt="OtherGameImg" src={OtherGameImg} /> Other Game / अन्य खेल
             </a> */}
-          <Link to="/external-games/aviator" onClick={(e) => { if (appData?.isAviator != true) { e.preventDefault(); alert("Aviator is not available"); } }} className="aviator-running-border flex items-center justify-start w-full px-2 py-2 mb-2 text-xs text-white bg-primary-300 rounded-full shadow-md bg-primary">
+            {/* className animation : aviator-running-border */}
+          <Link to="/external-games/aviator" onClick={(e) => { if (appData?.isAviator != true) { e.preventDefault(); alert("Aviator is not available"); } }} className="flex items-center justify-start w-full px-2 py-2 text-xs text-white bg-primary-300 border-4 border-[#000] rounded-full shadow-md bg-primary">
             <img className="mx-2" style={{ width: "32px" , height: "32px" }} alt="AviatorImg" src={AviatorImg} /> AVIATOR
           </Link>
             
-          <Link to="/wallet?tab=withdrawPoints" className="flex items-center justify-start w-full px-2 py-2 mb-2 text-xs text-white bg-orange-300 rounded-full shadow-md bg-primary">
+          <Link to="/wallet?tab=withdrawPoints" className="flex items-center justify-start w-full px-2 py-2 text-xs text-white bg-orange-300 border-4 border-[#000] rounded-full shadow-md bg-primary">
             <img className="mx-2" style={{ width: "32px" , height: "32px" }} alt="WithdrawImg" src={WithdrawImg} /> Withdrawal / निकासी
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="w-full">
         {appData?.whatsapp_group_join_link != "" && (
+            <a href={appData?.whatsapp_group_join_link ? appData?.whatsapp_group_join_link : "#"} target="_blank" className="flex items-center gap-2 text-xs text-new-black">
+              <img className="w-full" alt="Whatsapp" src={WhatsappChannelJoinBanner} />
+            </a>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {/* {appData?.whatsapp_group_join_link != "" && (
           <div className="flex items-center gap-2 text-start">
             <a href={appData?.whatsapp_group_join_link ? appData?.whatsapp_group_join_link : "#"} target="_blank" className="flex items-center gap-2 text-xs text-new-black">
               <img className="h-5" alt="Whatsapp" src={Whatsapp} />Whatsapp Channel
             </a>
           </div>
-        )}
+        )} */}
         {appData?.whatsapp_enable == true && (
            <div className="flex items-center gap-2 text-start">
             <a 
